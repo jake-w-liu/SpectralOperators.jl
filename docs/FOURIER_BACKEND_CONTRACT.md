@@ -48,8 +48,7 @@ Existing user-field sharing rules remain: scalar input/output overlap is allowed
 `curl!` outputs remain pairwise disjoint and disjoint from all inputs;
 `project_divfree!` components remain pairwise disjoint. The qualified complex
 kernels and borrowed operations below retain their separate contracts. This
-storage preflight is a source candidate; remote numerical, allocation and package
-gates remain pending.
+storage preflight [passed the hosted package tests](https://github.com/jake-w-liu/SpectralOperators.jl/actions/runs/50459127634).
 
 ## Mode kernels
 
@@ -283,5 +282,5 @@ new component calls require 4/8/12 total forward/inverse transforms in D1/D2/D3,
 compared with ordinary curl's 4/6/6, plus repeated all-input preflight. This is
 additional source-recovery work, not a speed claim. The standalone implementation
 and essential controls in `test/test_scaled_sources.jl` and
-`test/test_operators.jl` require exact-revision remote checks; no downstream
-consumer or new release is implied.
+`test/test_operators.jl` [passed on the hosted runners](https://github.com/jake-w-liu/SpectralOperators.jl/actions/runs/50459127634);
+no downstream consumer or new release is implied.

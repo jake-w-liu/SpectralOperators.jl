@@ -11,7 +11,7 @@ is the orthogonal projection onto the Nyquist mode along axis d. It preserves
 all modes along the other axes. Odd axis lengths have no such mode and return
 zero. Input/output may alias; malformed layout/axis and nonfinite input are
 rejected before public output changes. The implementation reuses canonical
-metadata, range-safe forward/inverse scaling, FFT plans and complex scratch.
+metadata, range-safe input scaling and the complex scratch array.
 It adds no persistent workspace and leaves existing operators unchanged.
 
 The real first derivative D_d is skew-adjoint and omits axis Nyquist. The full
@@ -21,6 +21,16 @@ Laplacian retains it, hence
 -L = sum_d(transpose(D_d) * D_d + k_N^2 P_N),
 -<f,Lf> = sum_d(||D_d f||^2 + ||N_d f||^2).
 ```
+
+The channel is now summed along axis d directly instead of through a forward and
+inverse transform. Median times per call on one hosted Ubuntu runner, before and
+after that change, with no allocations in either:
+
+| Grid | Float64, x / y / z axis | Float32, x / y / z axis |
+| --- | --- | --- |
+| 32³ | 0.53 → 0.12 / 0.09 / 0.09 ms | 0.32 → 0.12 / 0.09 / 0.09 ms |
+| 64³ | 6.1 → 1.1 / 0.76 / 0.76 ms | 2.8 → 1.0 / 0.73 / 0.74 ms |
+| 128³ | 75 → 9.5 / 6.8 / 7.7 ms | 29 → 8.7 / 5.9 / 6.2 ms |
 
 This is a periodic inner-product identity. It does not assert a pointwise
 product rule or a resolved sine derivative at Nyquist. The channel is the

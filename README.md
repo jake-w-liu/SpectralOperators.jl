@@ -84,8 +84,9 @@ still needed for later curl components. In 1D it differentiates only `A[2]`
 and `A[3]`, so those two components choose the common FFT input scale. `A[1]`
 still passes all finite/type/shape/alias checks. This removes irrelevant
 longitudinal amplitude from transverse headroom; active rescaling loss still
-rejects. Inputs whose selected scale changes can round differently. This bounded
-selector change is source implemented; exact-revision remote verification is pending.
+rejects. Inputs whose selected scale changes can round differently. The
+[hosted tests](https://github.com/jake-w-liu/SpectralOperators.jl/actions/runs/50459127634)
+cover this selection.
 
 Serial Fourier operations reject real input/output storage overlapping the scratch
 they mutate, and reject writable outputs overlapping read-only grid metadata.
@@ -93,7 +94,8 @@ Aliases with unused scratch and read-only metadata inputs remain allowed; scalar
 input/output sharing, supported vector sharing and in-place filters remain valid.
 These checks run before scratch or output writes. See the
 [storage contract](docs/FOURIER_BACKEND_CONTRACT.md#serial-real-field-storage).
-This storage repair is source implemented; exact-revision remote checks are pending.
+The [hosted tests](https://github.com/jake-w-liu/SpectralOperators.jl/actions/runs/50459127634)
+cover the rejected and permitted cases.
 
 The qualified `SpectralOperators.foreach_curl_scaled_term!(consume, A, g, component)`
 visits one component's signed normalized directional channels without restoring a
@@ -104,8 +106,8 @@ expression and own final conversion and transactional publication. This is a
 separate represented-channel map with qualified FFT accuracy and additional
 transforms; ordinary `curl!` keeps its schedule. See the
 [scaled curl contract](docs/FOURIER_BACKEND_CONTRACT.md#borrowed-scaled-curl-terms).
-The standalone API is source implemented; remote checks and downstream adoption
-remain pending.
+The standalone API [passed its hosted tests](https://github.com/jake-w-liu/SpectralOperators.jl/actions/runs/50459127634).
+It has no downstream user yet.
 
 ## Divergence-Free Projection
 
