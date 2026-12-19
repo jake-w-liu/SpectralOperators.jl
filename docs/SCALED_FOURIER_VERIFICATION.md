@@ -1,5 +1,19 @@
 # Scaled Fourier verification and release record
 
+## Version 0.1.10
+
+Verified on 2026-12-19. Version 0.1.10 is registered in
+[Julia General](https://github.com/JuliaRegistries/General/pull/181266),
+annotated-tagged and [released](https://github.com/jake-w-liu/SpectralOperators.jl/releases/tag/v0.1.10)
+from commit `bfb929d68ee285fa78e91ba32dee527d61e054c2`, package tree
+`79ee1e3e5496bc838c88542b811133ca0026f913`. The registered tree, annotated
+tag target and release notes were read back and agree. The
+[main run](https://github.com/jake-w-liu/SpectralOperators.jl/actions/runs/50462085957)
+passes all five jobs: Julia 1.12 and 1.13 on Ubuntu and macOS, and the formatter.
+
+The Nyquist channel now sums along the axis directly. A wisdom path that cannot
+be checked leads to fresh planning instead of an error. The API is unchanged.
+
 ## Version 0.1.9
 
 Verified on 2026-11-09. Version 0.1.9 is registered in
@@ -97,6 +111,7 @@ This page records checked releases and tests; it does not maintain a live queue.
 | [0.1.7](https://github.com/jake-w-liu/SpectralOperators.jl/releases/tag/v0.1.7) | Borrowed normalized source channels and canonical floor, zero-buffer and Cartesian store repairs |
 | [0.1.8](https://github.com/jake-w-liu/SpectralOperators.jl/releases/tag/v0.1.8) | Certified directional axis-null source conditioning before the FFT |
 | [0.1.9](https://github.com/jake-w-liu/SpectralOperators.jl/releases/tag/v0.1.9) | Qualified scalar mode/curl APIs, D1 active headroom and serial storage ownership |
+| [0.1.10](https://github.com/jake-w-liu/SpectralOperators.jl/releases/tag/v0.1.10) | Direct Nyquist-channel sum and wisdom-path recovery |
 
 The 0.1.7 [General request](https://github.com/JuliaRegistries/General/pull/173877)
 merged on 2026-10-28 UTC. The annotated tag dereferences to the registered commit;
