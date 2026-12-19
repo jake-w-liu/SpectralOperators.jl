@@ -122,17 +122,14 @@ export the current accumulated wisdom to `path` so newly created plans can be
 remembered for next time. Import/export failures are non-fatal. Returns whatever
 `f()` returns.
 
-Wisdom is FFTW's record of empirically tuned plans; reusing it lets repeated
-`plan_fft!`/`plan_ifft!` calls (e.g. across runs or many `FourierGrid`s) reuse
-prior planning effort instead of re-measuring.
+Wisdom is FFTW's record of earlier plans. `FourierGrid` plans with FFTW's default
+`ESTIMATE` flag, which measures nothing, so wisdom only shortens its planning.
 """
 function with_fftw_wisdom(f, path::AbstractString)
-    if isfile(path)
-        try
-            FFTW.import_wisdom(path)
-        catch
-            # Corrupt/incompatible wisdom file: ignore and plan from scratch.
-        end
+    try
+        isfile(path) && FFTW.import_wisdom(path)
+    catch
+        # Unreachable, corrupt or incompatible wisdom file: plan from scratch.
     end
     try
         return f()

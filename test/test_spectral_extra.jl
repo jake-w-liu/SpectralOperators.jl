@@ -205,6 +205,8 @@ end
         error("boom")
     end
     @test isfile(path)
+    # The file system rejects this name, so neither import nor export can work.
+    @test with_fftw_wisdom(() -> 5, joinpath(dir, "w"^300)) == 5
 end
 
 @testset "SpectralOperators package API" begin

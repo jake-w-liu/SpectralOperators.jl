@@ -165,8 +165,9 @@ produce zero. Other axes retain all their modes. `out` and `f` may alias.
 This real channel completes the positive quadratic form of the full spectral
 Laplacian: `-⟨f, ∇²f⟩ = Σ_j (‖∂_j f‖² + ‖k_N P_N f‖²)`. The existing
 first derivative omits Nyquist; this channel is its energy complement, not an
-odd derivative of the unresolved sine partner. Uses the grid's shared FFT
-scratch and has the same finite-input/range contract as [`deriv!`](@ref).
+odd derivative of the unresolved sine partner. It is an alternating sum along
+axis `j`, so it needs no transform. It uses the grid's shared FFT scratch and has
+the same finite-input/range contract as [`deriv!`](@ref).
 """
 function nyquist_channel!(
     out::AbstractArray{T,D},
@@ -185,12 +186,19 @@ function nyquist_channel!(
     mode = g.n[j] ÷ 2 + 1
     kN = g.kfull[j][mode]
     input_scale = _prepare_fft_input!(g.cbuf, f, kN)
-    g.plan * g.cbuf
+    # Collect each line's alternating sum in its first entry before any output
+    # is written, so that `out` may alias `f`.
+    line(I) = CartesianIndex(ntuple(d -> d == j ? 1 : I[d], Val(D)))
     @inbounds for I in CartesianIndices(g.cbuf)
-        g.cbuf[I] = I[j] == mode ? kN * g.cbuf[I] : zero(Complex{T})
+        isone(I[j]) && continue
+        value = g.cbuf[I]
+        g.cbuf[line(I)] += isodd(I[j]) ? value : -value
     end
-    g.iplan * g.cbuf
-    _store_fft_output!(out, g.cbuf, input_scale)
+    factor = kN / g.n[j]
+    @inbounds for I in CartesianIndices(g.cbuf)
+        value = factor * real(g.cbuf[line(I)])
+        out[I] = (isodd(I[j]) ? value : -value) * input_scale
+    end
     return out
 end
 
