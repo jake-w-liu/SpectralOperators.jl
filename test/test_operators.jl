@@ -632,6 +632,27 @@ end
     end
 end
 
+@testset "binomial smoothing, $T" for T in (Float32, Float64)
+    # One pass spreads a unit as (1, 2, 1)/4 along each axis, two passes as (1, 4, 6, 4, 1)/16.
+    g = FourierGrid((6, 8), (T(1), T(2)))
+    spread(n, weights) = T[get(weights, 1 + min(i, n - i), 0) for i = 0:n-1]
+    for (passes, weights) in ((0, (1,)), (1, (1 / 2, 1 / 4)), (2, (3 / 8, 1 / 4, 1 / 16)))
+        f = zeros(T, g.n)
+        f[1, 1] = 1
+        @test binomial_smooth!(f, g; passes) === f
+        @test f == spread(6, weights) * spread(8, weights)'
+    end
+    # A uniform field stays, a wave of three cells keeps a quarter and one of two cells vanishes.
+    dx = T(1 / 4)
+    for (angle, factor) in ((0, 1), (2T(π) / 3, 1 / 4), (T(π), 0)), passes = 1:3
+        @test smoothing_transfer(angle / dx, dx; passes) ≈ factor^passes atol = 4eps(T)
+    end
+    @test smoothing_transfer(T(1), dx; passes = 0) == 1
+    @test_throws ArgumentError smoothing_transfer(T(1), dx; passes = -1)
+    @test_throws ArgumentError binomial_smooth!(zeros(T, g.n), g; passes = -1)
+    @test_throws DimensionMismatch binomial_smooth!(zeros(T, 8, 6), g)
+end
+
 @testset "binomial smoothing N=2 periodic stencil" begin
     T = Float64
     g = FourierGrid((2,), (T(2π),))
