@@ -635,7 +635,7 @@ end
 @testset "binomial smoothing, $T" for T in (Float32, Float64)
     # One pass spreads a unit as (1, 2, 1)/4 along each axis, two passes as (1, 4, 6, 4, 1)/16.
     g = FourierGrid((6, 8), (T(1), T(2)))
-    spread(n, weights) = T[get(weights, 1 + min(i, n - i), 0) for i = 0:n-1]
+    spread(n, weights) = T[get(weights, 1 + min(i, n - i), 0) for i = 0:(n-1)]
     for (passes, weights) in ((0, (1,)), (1, (1 / 2, 1 / 4)), (2, (3 / 8, 1 / 4, 1 / 16)))
         f = zeros(T, g.n)
         f[1, 1] = 1
